@@ -65,7 +65,7 @@ footer a{color:inherit}footer{color:var(--mut);font-size:14px;border-top:1px sol
 <div class="band note"><p class="in" id="warn"></p></div>
 <main><section class="band lite"><div class="in">
 <div class="head"><div><h2 data-t="tabH"></h2><p data-t="tabP"></p></div><div class="seg" id="mk" role="group"></div></div>
-<div class="tools"><input id="q" type="search" autocomplete="off"><label class="mg" for="mg"><span id="mgl"></span><input id="mg" inputmode="decimal" autocomplete="off" placeholder="0">%</label><button class="more" id="clr" style="margin:0" data-t="clear"></button></div>
+<div class="tools"><input id="q" type="search" autocomplete="off"><label class="mg" for="mg"><span id="mgl"></span><input id="mg" inputmode="decimal" autocomplete="off" placeholder="0">%</label><label class="mg" for="fm"><span data-t="fmL"></span><select id="fm"></select></label><button class="more" id="clr" style="margin:0" data-t="clear"></button></div>
 <table><thead><tr><th data-t="cA"></th><th class="w" data-t="cP"></th><th id="cf"></th><th data-t="cO"></th><th data-t="cE"></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="more" id="all"></button></div></section>
 <section class="band duel"><div class="in"><h2 data-t="dH"></h2><p data-t="dP" style="margin-top:6px;color:var(--mut)"></p>
@@ -81,31 +81,37 @@ footer a{color:inherit}footer{color:var(--mut);font-size:14px;border-top:1px sol
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const T={ru:{men:'Мужчины',women:'Женщины',SP:'спринт',IN:'индивидуальная гонка',PU:'гонка преследования',MS:'масс-старт',SI:'короткая индивидуальная',km:'км',
-sub:'Биатлон, Кубок мира: шансы спортсменов и честные коэффициенты',tabH:'Все участники',tabP:'Впишите коэффициент букмекера, и страница покажет, выгоден ли он по нашему расчёту.',
-q:'Найти спортсмена или страну',clear:'Стереть коэффициенты',cA:'Спортсмен',cP:'Шанс',cF:'Честный кф.',cG:'Кф. с маржей',mg:m=>`Маржа, ${m.toLowerCase()}`,mgH:'Маржа в паре',cO:'Кф. букмекера',cO2:'Коэффициент букмекера',cE:'Перевес',win:'Победа',t3:'Топ-3',t6:'Топ-6',t10:'Топ-10',
+sub:'Биатлон, Кубок мира: шансы спортсменов и честные коэффициенты',tabH:'Все участники',tabP:'Впишите коэффициент букмекера, и страница покажет, выгоден ли он по нашему расчёту. Можно писать 5.5, 9/2 или +450.',
+q:'Найти спортсмена или страну',clear:'Стереть коэффициенты',cA:'Спортсмен',cP:'Шанс',cF:'Честный кф.',cG:'Кф. с маржей',mg:m=>`Маржа, ${m.toLowerCase()}`,mgH:'Маржа в паре',fmL:'Формат',dec:'Decimal',fra:'Fractional',ame:'American',cO:'Кф. букмекера',cO2:'Коэффициент букмекера',cE:'Перевес',win:'Победа',t3:'Топ-3',t6:'Топ-6',t10:'Топ-10',
 all:n=>`Показать всех: ${n}`,less:'Показать первых 20',none:'Никого не нашли',
 cap:(p,n,q)=>`Белая дуга вокруг фото показывает шанс на победу. У пятёрки фаворитов вместе ${p}, у остальных ${n} участников ${q}.`,
 warn:(s,d)=>`<b>Расчёт предварительный.</b> Официального стартового листа ещё нет. Состав и стартовые номера взяты из последнего спринта сезона (${s}, ${d}), поэтому травмы и замены не учтены. После публикации листа цифры изменятся.`,
 ok:'<b>Расчёт по официальному стартовому листу.</b>',
 dH:'Кто выше',dP:'Любая пара из 40 сильнейших по расчёту. На этом рынке маржа букмекеров обычно меньше всего.',dA:'Первый',dB:'Второй',fair:'честный кф.',fairG:'кф. с маржей',same:'Выберите двух разных спортсменов',
-hH:'Как это читать',how:[['Шанс','Доля из 40 000 смоделированных гонок. Учтены ход, стрельба лёжа и стоя, форма, возраст, высота и стадион. Шанс на победу дополнительно выверен по прошлым сезонам.'],['Честный коэффициент','Единица, делённая на шанс. При таком коэффициенте ставка в среднем выходит в ноль. Впишите маржу, и коэффициенты уменьшатся во столько же раз; у каждого рынка маржа своя. Шанс и перевес от неё не меняются.'],['Перевес','Шанс × коэффициент букмекера − 1. Маржа уже внутри коэффициента, отдельно вычитать её не нужно.'],['Насколько этому верить','На гонках 2017–2022 годов модель верно называла, кто из двоих выше, в 68% случаев; простой рейтинг в 66%. С рынком она ещё не сравнивалась, поэтому перевес здесь может быть ошибкой модели.']],
+hH:'Как это читать',how:[['Шанс','Доля из 40 000 смоделированных гонок. Учтены ход, стрельба лёжа и стоя, форма, возраст, высота и стадион. Шанс на победу дополнительно выверен по прошлым сезонам.'],['Честный коэффициент','Единица, делённая на шанс. При таком коэффициенте ставка в среднем выходит в ноль. Впишите маржу, и коэффициенты уменьшатся во столько же раз; это общая маржа рынка, поровну на всех участников, и у каждого рынка она своя. Шанс и перевес от неё не меняются.'],['Перевес','Шанс × коэффициент букмекера − 1. Маржа уже внутри коэффициента, отдельно вычитать её не нужно.'],['Насколько этому верить','На гонках 2017–2022 годов модель верно называла, кто из двоих выше, в 68% случаев; простой рейтинг в 66%. С рынком она ещё не сравнивалась, поэтому перевес здесь может быть ошибкой модели.']],
 foot:d=>`Рассчитано ${d}. Введённые коэффициенты хранятся только в вашем браузере. Это расчёт модели, а не совет делать ставки.`,ph:'Фото с Wikimedia Commons, обрезаны.'},
 en:{men:'Men',women:'Women',SP:'sprint',IN:'individual',PU:'pursuit',MS:'mass start',SI:'short individual',km:'km',
-sub:'Biathlon World Cup: chances of every starter and fair odds',tabH:'All starters',tabP:'Type a bookmaker’s odds and the page shows whether our numbers call them good value.',
-q:'Find an athlete or a nation',clear:'Clear odds',cA:'Athlete',cP:'Chance',cF:'Fair odds',cG:'Odds with margin',mg:m=>`Margin, ${m.toLowerCase()}`,mgH:'Margin on the pair',cO:'Bookmaker odds',cO2:'Bookmaker odds',cE:'Edge',win:'Win',t3:'Top 3',t6:'Top 6',t10:'Top 10',
+sub:'Biathlon World Cup: chances of every starter and fair odds',tabH:'All starters',tabP:'Type a bookmaker’s odds and the page shows whether our numbers call them good value. 5.5, 9/2 and +450 all work.',
+q:'Find an athlete or a nation',clear:'Clear odds',cA:'Athlete',cP:'Chance',cF:'Fair odds',cG:'Odds with margin',mg:m=>`Margin, ${m.toLowerCase()}`,mgH:'Margin on the pair',fmL:'Odds format',dec:'Decimal',fra:'Fractional',ame:'American',cO:'Bookmaker odds',cO2:'Bookmaker odds',cE:'Edge',win:'Win',t3:'Top 3',t6:'Top 6',t10:'Top 10',
 all:n=>`Show all ${n}`,less:'Show the first 20',none:'No match',
 cap:(p,n,q)=>`The white arc around each photo is the chance to win. The five favourites hold ${p} together, the other ${n} starters ${q}.`,
 warn:(s,d)=>`<b>Preliminary numbers.</b> There is no official start list yet. The field and bibs come from the last sprint of the season (${s}, ${d}), so injuries and changes are not included. The numbers will move once the list is out.`,
 ok:'<b>Based on the official start list.</b>',
 dH:'Head to head',dP:'Any two of the 40 strongest by our numbers. Bookmakers usually keep their smallest margin on this market.',dA:'First',dB:'Second',fair:'fair odds',fairG:'odds with margin',same:'Pick two different athletes',
-hH:'How to read this',how:[['Chance','Share of 40,000 simulated races. Skiing, prone and standing shooting, form, age, altitude and venue are included. The chance to win is also calibrated on past seasons.'],['Fair odds','One divided by the chance. At these odds a bet breaks even on average. Type a margin and every price shortens by that much; each market keeps its own margin. Chance and edge do not change.'],['Edge','Chance × bookmaker odds − 1. The margin is already inside the odds, so there is nothing to subtract.'],['How far to trust it','On races from 2017 to 2022 the model named the better of two athletes 68% of the time, a simple rating 66%. It has not been compared with the market yet, so an edge shown here can be the model’s own error.']],
+hH:'How to read this',how:[['Chance','Share of 40,000 simulated races. Skiing, prone and standing shooting, form, age, altitude and venue are included. The chance to win is also calibrated on past seasons.'],['Fair odds','One divided by the chance. At these odds a bet breaks even on average. Type a margin and every price shortens by that much; it is the margin of the whole market, spread evenly over the starters, and each market keeps its own. Chance and edge do not change.'],['Edge','Chance × bookmaker odds − 1. The margin is already inside the odds, so there is nothing to subtract.'],['How far to trust it','On races from 2017 to 2022 the model named the better of two athletes 68% of the time, a simple rating 66%. It has not been compared with the market yet, so an edge shown here can be the model’s own error.']],
 foot:d=>`Calculated ${d}. The odds you type stay in your browser only. These are model numbers, not advice to bet.`,ph:'Photos from Wikimedia Commons, cropped.'}};
-let S={l:'en',r:0,m:'win',all:false,o:{},g:{},a:0,b:1};
+let S={l:'en',r:0,m:'win',all:false,o:{},g:{},f:'dec',a:0,b:1};
 const K='biathlon-odds-2',K1='biathlon-odds-1',M=['win','t3','t6','t10'];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const L=()=>T[S.l],R=()=>D.races[S.r],num=(x,d)=>x.toLocaleString(S.l,{minimumFractionDigits:d,maximumFractionDigits:d});
-const pct=p=>num(100*p,p>=.0995?0:1)+'%',mar=k=>{const v=parseFloat(String(S.g[k]||'').replace(',','.'));return v>0?Math.min(v,300):0},odds=(p,k)=>{if(!(p>0))return'–';const o=Math.max(1/(p*(1+mar(k)/100)),1.01);return o>=1000?'>1000':num(o,o>=100?0:2)};
-const val=s=>{const v=parseFloat(String(s||'').replace(',','.'));return v>1?v:0};
+const pct=p=>num(100*p,p>=.0995?0:1)+'%',mar=k=>{const v=parseFloat(String(S.g[k]||'').replace(',','.'));return v>0?Math.min(v,300):0},odds=(p,k)=>{if(!(p>0))return'–';const o=Math.max(1/(p*(1+mar(k)/100)),1.01);return show(o)};
+function show(o){const f=S.f,x=o-1;if(o>=1000)return f==='dec'?'>1000':f==='fra'?'>999/1':'>+99900';if(f==='dec')return num(o,o>=100?0:2);
+ if(f==='ame')return o>=2?'+'+Math.round(100*x):'−'+Math.round(100/x);
+ for(let d=1;d<=100;d++){const n=Math.round(x*d);if(n>0&&Math.abs(n/d-x)/o<.004)return n+'/'+d}return Math.round(100*x)+'/100'}
+const read=(s,f=S.f)=>{s=String(s||'').trim().replace(',','.').replace(/[−–]/g,'-');let m;if(m=s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/))return +m[2]>0&&+m[1]>0?1+m[1]/m[2]:0;
+ if(!/^[+-]?\d+(\.\d+)?$/.test(s))return 0;const v=+s;if(/^[+-]/.test(s)||f==='ame')return v>=100?1+v/100:v<=-100?1+100/-v:0;return f==='fra'?(v>0?1+v:0):v>1?v:0};
+// a typed price is kept as typed, with its format, so switching back and forth loses nothing
+const cell=t=>t&&t.trim()?{t:t.trim(),f:S.f}:'',val=c=>!c?0:typeof c==='string'?read(c,'dec'):read(c.t,c.f),text=c=>{if(!c)return'';const f=c.f||'dec',t=c.t??c;if(f===S.f)return t;const v=val(c);return v?show(v).replace(/\s/g,''):t};
 const edge=(p,s)=>{const v=val(s);if(!v)return'';const e=p*v-1;return`<span class="e${e>0?' up':''}"><span>${e>0?'+':'−'}${num(Math.abs(100*e),0)}%</span></span>`};
 const date=(s,o)=>new Date(s).toLocaleString(S.l==='ru'?'ru':'en-GB',o);
 const label=r=>`${r.g==='M'?L().men:L().women}, ${L()[r.d]} ${num(r.km,r.km%1?1:0)} ${L().km}`;
@@ -113,19 +119,19 @@ const key=x=>R().id+'|'+S.m+'|'+x[0]+x[1],full=x=>x[0]+' '+x[1];
 function pair(a,b){const n=R().top;if(a===b)return .5;const i=Math.min(a,b),j=Math.max(a,b),p=R().pr[i*n-i*(i+1)/2+j-i-1]/1000;return a<b?p:1-p}
 function rows(){const q=$('q').value.trim().toLowerCase(),k=3+M.indexOf(S.m);let a=[...R().a].sort((x,y)=>y[k]-x[k]);const mx=a[0][k];
  if(q)a=a.filter(x=>(full(x)+' '+x[2]).toLowerCase().includes(q));const n=a.length;if(!q&&!S.all)a=a.slice(0,20);
- $('rows').innerHTML=a.map(x=>`<tr><td><b>${esc(x[0])}</b> ${esc(x[1])} <small>${esc(x[2])}</small></td><td class="w"><span><i style="--p:${100*x[k]/mx}%"></i><em>${pct(x[k])}</em></span></td><td>${odds(x[k],S.m)}</td><td><input inputmode="decimal" autocomplete="off" data-k="${esc(key(x))}" data-p="${x[k]}" value="${esc(S.o[key(x)]||'')}" aria-label="${esc(L().cO2+': '+full(x))}"></td><td>${edge(x[k],S.o[key(x)])}</td></tr>`).join('')||`<tr><td colspan="5">${L().none}</td></tr>`;
+ $('rows').innerHTML=a.map(x=>`<tr><td><b>${esc(x[0])}</b> ${esc(x[1])} <small>${esc(x[2])}</small></td><td class="w"><span><i style="--p:${100*x[k]/mx}%"></i><em>${pct(x[k])}</em></span></td><td>${odds(x[k],S.m)}</td><td><input inputmode="${S.f==='dec'?'decimal':'text'}" autocomplete="off" data-k="${esc(key(x))}" data-p="${x[k]}" value="${esc(text(S.o[key(x)]))}" aria-label="${esc(L().cO2+': '+full(x))}"></td><td>${edge(x[k],S.o[key(x)])}</td></tr>`).join('')||`<tr><td colspan="5">${L().none}</td></tr>`;
  $('cf').textContent=mar(S.m)?L().cG:L().cF;$('mgl').textContent=L().mg(L()[S.m]);if(document.activeElement!==$('mg'))$('mg').value=S.g[S.m]||'';
  $('all').hidden=!!q||n<=20;$('all').textContent=S.all?L().less:L().all(n)}
 function duel(){const t=R().ti.map(i=>R().a[i]),ko=R().id+'|h|'+S.a+'|'+S.b,p=pair(S.a,S.b),same=S.a===S.b;
  for(const[i,v]of[['A',S.a],['B',S.b]]){$(i).innerHTML=t.map((x,j)=>`<option value="${j}">${esc(full(x))} (${esc(x[2])})</option>`).join('');$(i).value=v}
- const o=S.o[ko]||['',''];$('oa').value=o[0];$('ob').value=o[1];
+ const o=S.o[ko]||['',''];for(const[i,k]of[['oa',0],['ob',1]]){const e=$(i);if(document.activeElement!==e)e.value=text(o[k]);e.inputMode=S.f==='dec'?'decimal':'text'}
  $('pa').textContent=same?'–':num(100*p,0)+'%';$('pb').textContent=same?'–':num(100-Math.round(100*p),0)+'%';
  $('fa').textContent=same?L().same:(mar('h')?L().fairG:L().fair)+' '+odds(p,'h');if(document.activeElement!==$('mh'))$('mh').value=S.g.h||'';$('fb').textContent=same?'':(mar('h')?L().fairG:L().fair)+' '+odds(1-p,'h');
  $('sp').firstElementChild.style.width=100*p+'%';$('sp').setAttribute('aria-label',`${full(t[S.a])} ${Math.round(100*p)}%, ${full(t[S.b])} ${100-Math.round(100*p)}%`);
  $('ea').innerHTML=same?'':edge(p,o[0]);$('eb').innerHTML=same?'':edge(1-p,o[1])}
 function draw(){const l=L(),r=R();document.documentElement.lang=S.l;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);
- $('h').textContent=D.place[S.l]+', '+date(r.start,{day:'numeric',month:'long'});$('sub').textContent=l.sub;$('q').placeholder=l.q;$('q').setAttribute('aria-label',l.q);
+ $('h').textContent=D.place[S.l]+', '+date(r.start,{day:'numeric',month:'long'});$('sub').textContent=l.sub;$('fm').innerHTML=['dec','fra','ame'].map(f=>`<option value="${f}">${l[f]}</option>`).join('');$('fm').value=S.f;$('q').placeholder=l.q;$('q').setAttribute('aria-label',l.q);
  $('langs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.l));
  $('races').innerHTML=D.races.map((x,i)=>`<button id="r${i}" data-i="${i}" aria-pressed="${i===S.r}">${label(x)}, ${date(x.start,{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</button>`).join('');
  $('mk').innerHTML=M.map(m=>`<button id="m-${m}" data-m="${m}" aria-pressed="${m===S.m}">${l[m]}</button>`).join('');
@@ -140,12 +146,12 @@ const go=()=>{save();draw()};
 $('langs').onclick=e=>{const b=e.target.closest('button');if(b){S.l=b.dataset.l;go()}};
 $('races').onclick=e=>{const b=e.target.closest('button');if(b){S.r=+b.dataset.i;S.a=0;S.b=1;go();$('r'+S.r).focus()}};
 $('mk').onclick=e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;go();$('m-'+S.m).focus()}};
-$('q').oninput=rows;$('mg').oninput=e=>{S.g[S.m]=e.target.value.trim();save();rows()};$('mh').oninput=e=>{S.g.h=e.target.value.trim();save();duel()};$('all').onclick=()=>{S.all=!S.all;save();rows()};
+$('q').oninput=rows;$('fm').onchange=e=>{S.f=e.target.value;save();rows();duel()};$('mg').oninput=e=>{S.g[S.m]=e.target.value.trim();save();rows()};$('mh').oninput=e=>{S.g.h=e.target.value.trim();save();duel()};$('all').onclick=()=>{S.all=!S.all;save();rows()};
 $('clr').onclick=()=>{for(const k in S.o)if(k.startsWith(R().id+'|'+S.m+'|'))delete S.o[k];save();rows()};
-$('rows').oninput=e=>{const i=e.target;if(!i.dataset.k)return;if(i.value.trim())S.o[i.dataset.k]=i.value.trim();else delete S.o[i.dataset.k];i.closest('tr').lastElementChild.innerHTML=edge(+i.dataset.p,i.value);save()};
+$('rows').oninput=e=>{const i=e.target;if(!i.dataset.k)return;const c=cell(i.value);if(c)S.o[i.dataset.k]=c;else delete S.o[i.dataset.k];i.closest('tr').lastElementChild.innerHTML=edge(+i.dataset.p,c);save()};
 $('A').onchange=e=>{S.a=+e.target.value;save();duel()};$('B').onchange=e=>{S.b=+e.target.value;save();duel()};
-const ho=()=>{S.o[R().id+'|h|'+S.a+'|'+S.b]=[$('oa').value,$('ob').value];const p=pair(S.a,S.b);if(S.a!==S.b){$('ea').innerHTML=edge(p,$('oa').value);$('eb').innerHTML=edge(1-p,$('ob').value)}save()};
+const ho=()=>{S.o[R().id+'|h|'+S.a+'|'+S.b]=[cell($('oa').value),cell($('ob').value)];const o=S.o[R().id+'|h|'+S.a+'|'+S.b],p=pair(S.a,S.b);if(S.a!==S.b){$('ea').innerHTML=edge(p,o[0]);$('eb').innerHTML=edge(1-p,o[1])}save()};
 $('oa').oninput=ho;$('ob').oninput=ho;
-const boot=h=>{let s=h&&h.o?h:null;if(!s)try{s=JSON.parse(localStorage.getItem(K));if(!s){s=JSON.parse(localStorage.getItem(K1));if(s)delete s.l}}catch{}if(s&&s.o)S={...S,...s};if(!S.g)S.g={};if(!D.races[S.r])S.r=0;if(!T[S.l])S.l='en';if(!M.includes(S.m))S.m='win';for(const k of['a','b'])if(!(S[k]>=0&&S[k]<R().top))S[k]=k==='a'?0:1;draw()};
+const boot=h=>{let s=h&&h.o?h:null;if(!s)try{s=JSON.parse(localStorage.getItem(K));if(!s){s=JSON.parse(localStorage.getItem(K1));if(s)delete s.l}}catch{}if(s&&s.o)S={...S,...s};if(!S.g)S.g={};if(!['dec','fra','ame'].includes(S.f))S.f='dec';if(!D.races[S.r])S.r=0;if(!T[S.l])S.l='en';if(!M.includes(S.m))S.m='win';for(const k of['a','b'])if(!(S[k]>=0&&S[k]<R().top))S[k]=k==='a'?0:1;draw()};
 window.claude?.hot?.snapshot(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }</script></body></html>
